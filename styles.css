@@ -150,3 +150,36 @@ html[data-motion=off] .board-spark:hover,html[data-motion=off] .sketch-node:hove
 :root[data-artwork=grid] .board-tape{left:25%;transform:rotate(-8deg)}
 :root[data-artwork=diagonal] .board-tape{left:65%;transform:rotate(10deg)}
 :root[data-artwork=rings] .board-tape{left:35%;transform:rotate(-5deg)}
+
+/* Seasonal & time-of-day ambient atmosphere. Non-interactive, print-safe, respects reduced motion. */
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0;transition:opacity .8s ease}
+:root[data-daytime=morning] body::before{opacity:1;background:radial-gradient(ellipse 80% 55% at 15% 0%,rgba(255,222,173,.09),transparent 70%)}
+:root[data-daytime=evening] body::before{opacity:1;background:radial-gradient(ellipse 85% 60% at 85% 0%,rgba(239,164,112,.11),transparent 72%)}
+:root[data-daytime=night] body::before{opacity:1;background:radial-gradient(ellipse 90% 55% at 50% 0%,rgba(140,175,235,.07),transparent 70%)}
+:root[data-season=summer] body::before{opacity:1;background:radial-gradient(ellipse 75% 50% at 80% 0%,rgba(246,214,130,.08),transparent 70%)}
+:root[data-theme=light][data-daytime=morning] body::before{background:radial-gradient(ellipse 80% 55% at 15% 0%,rgba(240,185,105,.12),transparent 70%)}
+:root[data-theme=light][data-daytime=evening] body::before{background:radial-gradient(ellipse 85% 60% at 85% 0%,rgba(218,125,65,.11),transparent 72%)}
+:root[data-theme=light][data-daytime=night] body::before{background:radial-gradient(ellipse 90% 55% at 50% 0%,rgba(70,100,150,.08),transparent 70%)}
+.ambient-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:10}
+.ambient-particle{position:absolute;top:-16px;left:var(--x,50%);width:var(--s,6px);height:var(--s,6px);opacity:var(--o,.6);animation:ambient-fall var(--d,14s) linear var(--delay,0s) infinite}
+.ambient-particle.is-snow{border-radius:50%;background:rgba(240,244,248,.9);box-shadow:0 0 6px rgba(255,255,255,.35)}
+:root[data-theme=light] .ambient-particle.is-snow{background:rgba(120,145,165,.42);box-shadow:none}
+.ambient-particle.is-frost{border-radius:50%;background:rgba(210,230,245,.5)}
+:root[data-theme=light] .ambient-particle.is-frost{background:rgba(110,140,165,.3)}
+.ambient-particle.is-petal{border-radius:60% 10% 60% 10%;background:rgba(244,194,205,.65)}
+:root[data-theme=light] .ambient-particle.is-petal{background:rgba(212,135,152,.5)}
+.ambient-particle.is-leaf{border-radius:70% 15% 70% 15%;background:rgba(222,148,88,.68)}
+:root[data-theme=light] .ambient-particle.is-leaf{background:rgba(178,104,48,.52)}
+.ambient-star{position:fixed;pointer-events:none;z-index:0;border-radius:50%;background:rgba(230,240,255,.55);animation:ambient-twinkle var(--d,4.5s) ease-in-out var(--delay,0s) infinite}
+:root[data-theme=light] .ambient-star{display:none}
+@keyframes ambient-fall{
+ 0%{transform:translate3d(0,-20px,0) rotate(0deg)}
+ 25%{transform:translate3d(var(--drift,18px),26vh,0) rotate(90deg)}
+ 50%{transform:translate3d(calc(var(--drift,18px)*-0.7),52vh,0) rotate(180deg)}
+ 75%{transform:translate3d(var(--drift,18px),78vh,0) rotate(270deg)}
+ 100%{transform:translate3d(calc(var(--drift,18px)*-0.4),108vh,0) rotate(360deg)}
+}
+@keyframes ambient-twinkle{0%,100%{opacity:.18}50%{opacity:.78}}
+html[data-motion=off] .ambient-layer{display:none}
+@media(prefers-reduced-motion:reduce){.ambient-layer{display:none}}
+@media print{.ambient-layer,body::before{display:none!important}}
