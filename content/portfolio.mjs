@@ -1,4 +1,6 @@
 export const origin = 'https://yemmyharry.is-a.dev';
+export const copyrightYear = 2026;
+export const lastmod = '2026-12-31';
 export const roles = {
   all: {path:'/', title:'Software Engineer', seoTitle:'Software Engineer · Go, React & TypeScript', label:'The whole workbench', headline:'Good interfaces.<br>Solid <em>systems.</em>', intro:'I’m Omoyemi Arigbanla. I build the interfaces people use and the systems they depend on. From creative commerce to everyday Bitcoin payments.', skills:['Go','React','TypeScript','Bitcoin'], note:'From the first product question to the last edge case.', projects:['clooza','performanta','ipile','securedspace','monitor','clinic']},
   frontend: {path:'/frontend/', title:'Frontend Engineer', seoTitle:'Frontend Engineer · React & TypeScript', label:'Frontend engineering', headline:'Made to work.<br>Built to <em>feel right.</em>', intro:'I’m Omoyemi Arigbanla. I connect product rules to usable interfaces: commerce, payment flows, and the moments between loading, success, and trying again.', skills:['React','TypeScript','Responsive interfaces','API integration'], note:'The interface is where all the engineering meets a person.', projects:['clooza','performanta','ipile']},

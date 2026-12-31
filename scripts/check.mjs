@@ -18,9 +18,25 @@ for(const path of pages){
  const html=await readFile(path,'utf8');
  assert.ok(!/Lagos|BASED IN LAGOS|a software engineer in Lagos/i.test(html),`${path}: no personal location`);
  assert.ok(!html.includes('Celltek Clinic')&&!html.includes('Press Play'),`${path}: only curated projects`);
+ assert.ok(!html.includes('fonts.googleapis.com')&&!html.includes('fonts.gstatic.com'),`${path}: self-hosted fonts only`);
+ if(html.includes('id="contact-form"'))assert.ok(html.includes('name="_gotcha"'),`${path}: contact honeypot`);
  const artCount=(html.match(/class="project-art /g)||[]).length;
  assert.equal((html.match(/class="art-notes"/g)||[]).length,artCount,`${path}: captions use flow layout`);
 }
+for(const r of ['frontend','backend','bitcoin']){
+ const home=await readFile(resolve(root,r,'index.html'),'utf8');
+ assert.ok(home.includes(`og-${r}.png`),`${r}: specialty OG image`);
+ const res=await readFile(resolve(root,r,'resume/index.html'),'utf8');
+ assert.ok(res.includes('name="robots" content="noindex"'),`${r}/resume: noindex`);
+ for(const id of roles[r].projects){
+  const cs=await readFile(resolve(root,r,'work',id,'index.html'),'utf8');
+  assert.ok(cs.includes(`rel="canonical" href="https://yemmyharry.is-a.dev/work/${id}/"`),`${r}/work/${id}: canonical to primary`);
+ }
+}
+const sitemap=await readFile(resolve(root,'sitemap.xml'),'utf8');
+assert.ok(sitemap.includes('<lastmod>'),'sitemap includes lastmod');
+assert.ok(!sitemap.includes('/frontend/resume/'),'sitemap excludes role resumes');
+assert.ok(!sitemap.includes('/frontend/work/'),'sitemap excludes role-scoped case studies');
 
 await assert.rejects(stat(resolve(root,'fullstack/index.html')));
 const payContext={window:{}};vm.runInNewContext(await readFile(resolve(root,'payment-lab.js'),'utf8'),payContext);const lab=payContext.window.PaymentLab;let state={...lab.initial(),id:'p1',status:'pending'};let result=lab.reduce(state,{version:2,status:'succeeded'});assert.equal(result.recorded,true);state=result.state;result=lab.reduce(state,{version:1,status:'pending'});assert.equal(result.outcome,'stale');assert.equal(result.state.status,'succeeded');assert.equal(lab.reduce(state,{version:3,status:'succeeded'}).recorded,false);assert.equal(lab.reduce(state,{version:4,status:'failed'}).outcome,'rejected');state={...lab.initial(),id:'p2',status:'pending'};state=lab.reduce(state,{version:1,status:'failed'}).state;assert.equal(lab.reduce(state,{version:2,status:'succeeded'}).recorded,true);
