@@ -87,4 +87,14 @@ for(const [year,month,day] of [[2026,2,7],[2026,9,31],[2028,1,28],[2026,11,31]])
 }
 const cycle=Array.from({length:12},(_,offset)=>appearance.forDate(new Date(2026,10,24+offset)));
 assert.equal(new Set(cycle.map(x=>x.palette)).size,3);assert.equal(new Set(cycle.map(x=>x.artwork)).size,4);
-console.log('Passed: daily appearance, midnight refresh, restored tabs, and calendar boundaries.');
+assert.equal(appearance.seasonForDate(new Date(2026,11,31)),'holiday');
+assert.equal(appearance.seasonForDate(new Date(2027,0,5)),'holiday');
+assert.equal(appearance.seasonForDate(new Date(2027,0,20)),'winter');
+assert.equal(appearance.seasonForDate(new Date(2027,3,10)),'spring');
+assert.equal(appearance.seasonForDate(new Date(2027,6,15)),'summer');
+assert.equal(appearance.seasonForDate(new Date(2027,9,20)),'autumn');
+assert.equal(appearance.timeOfDayForDate(new Date(2026,11,31,8)),'morning');
+assert.equal(appearance.timeOfDayForDate(new Date(2026,11,31,14)),'afternoon');
+assert.equal(appearance.timeOfDayForDate(new Date(2026,11,31,18)),'evening');
+assert.equal(appearance.timeOfDayForDate(new Date(2026,11,31,23)),'night');
+console.log('Passed: daily appearance, seasons, time of day, midnight refresh, restored tabs, and calendar boundaries.');
