@@ -160,4 +160,47 @@
  window.addEventListener('resize',queueProgress,{passive:true});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){resetTilt();if(progressFrame)cancelAnimationFrame(progressFrame);progressFrame=0;}else queueProgress();});
  updateProgress();
+
+ // Subtle seasonal & time-of-day atmosphere (CSS-animated, hidden when motion is off or printing).
+ let ambientLayer=null;
+ function seedRand(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+ function renderAmbient(){
+  const season=root.dataset.season||'';
+  const daytime=root.dataset.daytime||'';
+  const config={
+   holiday:{count:28,cls:'is-snow',minS:3,maxS:7,minD:11,maxD:22,minO:.45,maxO:.88},
+   winter:{count:16,cls:'is-frost',minS:2,maxS:5,minD:15,maxD:26,minO:.28,maxO:.58},
+   spring:{count:14,cls:'is-petal',minS:5,maxS:9,minD:13,maxD:22,minO:.32,maxO:.62},
+   autumn:{count:14,cls:'is-leaf',minS:6,maxS:11,minD:12,maxD:21,minO:.35,maxO:.65}
+  }[season];
+  const needsStars=daytime==='night';
+  if(!config&&!needsStars){ambientLayer?.remove();ambientLayer=null;return;}
+  if(!ambientLayer){ambientLayer=document.createElement('div');ambientLayer.className='ambient-layer';ambientLayer.setAttribute('aria-hidden','true');document.body.append(ambientLayer);}
+  ambientLayer.replaceChildren();
+  const rand=seedRand(season.length*997+daytime.length*131+2026);
+  if(config){
+   for(let i=0;i<config.count;i++){
+    const el=document.createElement('span');
+    el.className=`ambient-particle ${config.cls}`;
+    const size=(config.minS+rand()*(config.maxS-config.minS)).toFixed(1);
+    const dur=(config.minD+rand()*(config.maxD-config.minD)).toFixed(1);
+    const delay=(-rand()*config.maxD).toFixed(1);
+    const drift=((rand()-.5)*44).toFixed(0);
+    const op=(config.minO+rand()*(config.maxO-config.minO)).toFixed(2);
+    el.style.cssText=`--x:${(rand()*100).toFixed(1)}%;--s:${size}px;--d:${dur}s;--delay:${delay}s;--drift:${drift}px;--o:${op}`;
+    ambientLayer.append(el);
+   }
+  }
+  if(needsStars){
+   for(let i=0;i<22;i++){
+    const star=document.createElement('span');
+    star.className='ambient-star';
+    const sz=(1.5+rand()*2).toFixed(1);
+    star.style.cssText=`left:${(rand()*100).toFixed(1)}%;top:${(rand()*38).toFixed(1)}%;width:${sz}px;height:${sz}px;--d:${(3+rand()*4).toFixed(1)}s;--delay:${(-rand()*5).toFixed(1)}s`;
+    ambientLayer.append(star);
+   }
+  }
+ }
+ renderAmbient();
+ window.addEventListener('portfolio-appearance-change',renderAmbient);
 })();
